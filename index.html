@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TogetherStrong — Couple's Strength & Prenatal Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23496A56'/%3E%3Cpath d='M52 62h-10a6 6 0 00-6 6v44a6 6 0 006 6h10m76-56h10a6 6 0 016 6v44a6 6 0 01-6 6h-10M52 90h76M66 52v76m48-76v76' stroke='%23FAF8F5' stroke-width='11' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='90' cy='90' r='12' fill='%23C96E4B'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23496A56'/%3E%3Cpath d='M52 62h-10a6 6 0 00-6 6v44a6 6 0 006 6h10m76-56h10a6 6 0 016 6v44a6 6 0 01-6 6h-10M52 90h76M66 52v76m48-76v76' stroke='%23FAF8F5' stroke-width='11' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='90' cy='90' r='12' fill='%23C96E4B'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,18 +91,29 @@
           <h1 class="font-serif font-semibold text-lg sm:text-xl tracking-tight text-slateink-900 leading-tight">
             TogetherStrong
           </h1>
-          <p class="text-xs text-slateink-700 flex items-center gap-1.5">
-            <span>4-Day Upper/Lower</span>
-            <span>•</span>
-            <span id="pregnancy-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-terracotta-100 text-terracotta-600">
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="pregnancy-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-terracotta-50 text-terracotta-600 border border-terracotta-100">
               Week 22 Prenatal
             </span>
-          </p>
+          </div>
         </div>
       </div>
 
-      <!-- Right Controls: Edit Names, Safety Cues, Export -->
+      <!-- Right Controls: Sync Status, Safety Cues, Settings -->
       <div class="flex items-center gap-2">
+        <!-- Cloud Sync Status Pill + Manual Refresh -->
+        <div class="inline-flex items-center rounded-xl bg-white border border-sand-200 p-1 shadow-2xs">
+          <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-50 text-sage-700">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-sage-500"></span>
+            <span id="sync-status-text">Connecting...</span>
+          </span>
+          <button id="btn-sync-now" type="button" title="Sync Now" aria-label="Sync Now" class="p-1.5 rounded-lg text-slateink-700 hover:bg-sand-100 hover:text-slateink-900 transition">
+            <svg id="sync-icon-svg" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+
         <button id="btn-safety-guide" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-terracotta-50 text-terracotta-600 border border-terracotta-100 hover:bg-terracotta-100 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -384,13 +397,13 @@
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- Firebase + App Logic -->
+  <!-- Supabase Cloud Sync + App Logic -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    // --- 0. Supabase Configuration ---
+    const SUPABASE_URL = "https://gyjptxohafohenrjjuuj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_D2wWzdBOmJ8CbWcs3DZz7A_TOHnifW1";
+    const SUPABASE_TABLE = "workout_logs";
+    const SHARED_ROW_ID = "couple_shared_log";
 
     // --- 1. Workout Curriculum Data (4-Day Upper/Lower + Active Recovery) ---
     const WORKOUT_DAYS = [
@@ -672,16 +685,14 @@
       currentWeek: 1,
       activeDayId: 'day1',
       viewMode: 'both', // 'both' | 'partnerA' | 'partnerB'
-      // weeks: { [weekNum]: { partnerA: { completedDays: {}, exercises: { [exId]: { done, weight, notes, coningCheck } } }, partnerB: ... } }
+      lastModified: 0,
+      // weeks: { [weekNum]: { partnerA: { completedDays: {}, exercises: { [exId]: { done, weight, notes, coningOk } } }, partnerB: ... } }
       weeks: {}
     };
 
-    // Firebase variables
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let isRemoteSyncing = false;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'togetherstrong-app';
+    let isSyncingNow = false;
+    let hasPendingLocalChanges = false;
+    let pollIntervalId = null;
 
     function ensureWeekData(weekNum) {
       if (!appState.weeks[weekNum]) {
@@ -709,7 +720,39 @@
       return null;
     }
 
-    // --- 3. Persistence (LocalStorage + Optional Firestore) ---
+    // --- 3. Persistence (LocalStorage + Supabase REST API Live Sync) ---
+    function updateSyncStatus(status, label) {
+      const badge = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      const icon = document.getElementById('sync-icon-svg');
+      if (!badge || !dot || !text) return;
+
+      text.textContent = label;
+      if (status === 'synced') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-50 text-sage-700';
+        dot.className = 'w-2 h-2 rounded-full bg-sage-500';
+        if (icon) icon.classList.remove('animate-spin');
+      } else if (status === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sand-100 text-slateink-800';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        if (icon) icon.classList.add('animate-spin');
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-terracotta-50 text-terracotta-600';
+        dot.className = 'w-2 h-2 rounded-full bg-terracotta-500';
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function getSupabaseHeaders() {
+      return {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=representation'
+      };
+    }
+
     function loadFromLocal() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -723,79 +766,158 @@
       ensureWeekData(appState.currentWeek);
     }
 
-    let saveTimeout = null;
-    function saveState(showToastMsg = null) {
+    function saveToLocalOnly() {
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
         console.warn('Local save error:', e);
       }
+    }
+
+    async function pushToSupabase(silent = false) {
+      if (isSyncingNow) return;
+      isSyncingNow = true;
+      updateSyncStatus('syncing', 'Syncing...');
+
+      // Store shared training data (keep viewMode & activeDayId local per device so each partner can view their own tab)
+      const sharedPayload = {
+        partnerAName: appState.partnerAName,
+        partnerBName: appState.partnerBName,
+        startPregnancyWeek: appState.startPregnancyWeek,
+        currentWeek: appState.currentWeek,
+        lastModified: appState.lastModified || Date.now(),
+        weeks: appState.weeks
+      };
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders(),
+          body: JSON.stringify({
+            id: SHARED_ROW_ID,
+            data: sharedPayload,
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error(`Supabase HTTP ${res.status}`);
+        }
+
+        hasPendingLocalChanges = false;
+        updateSyncStatus('synced', 'Cloud Synced ✓');
+        if (!silent) {
+          showToast('Synced to cloud!');
+        }
+      } catch (err) {
+        console.warn('Supabase push failed, kept locally:', err);
+        updateSyncStatus('offline', 'Offline (Saved Locally)');
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    async function pullFromSupabase(manualTrigger = false) {
+      if (isSyncingNow || hasPendingLocalChanges) return;
+      // Avoid overwriting an active text input while the user is typing
+      const activeTag = document.activeElement?.tagName;
+      if (!manualTrigger && (activeTag === 'INPUT' || activeTag === 'TEXTAREA')) return;
+
+      isSyncingNow = true;
+      if (manualTrigger) updateSyncStatus('syncing', 'Syncing...');
+
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${SHARED_ROW_ID}&select=data,updated_at`,
+          {
+            method: 'GET',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': `Bearer ${SUPABASE_KEY}`
+            }
+          }
+        );
+
+        if (!res.ok) {
+          throw new Error(`Supabase HTTP ${res.status}`);
+        }
+
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+          const remote = rows[0].data;
+          const remoteTs = Number(remote.lastModified || 0);
+          const localTs = Number(appState.lastModified || 0);
+
+          if (remoteTs > localTs || manualTrigger) {
+            appState.partnerAName = remote.partnerAName || appState.partnerAName;
+            appState.partnerBName = remote.partnerBName || appState.partnerBName;
+            appState.startPregnancyWeek = remote.startPregnancyWeek || appState.startPregnancyWeek;
+            if (remote.currentWeek && !manualTrigger && localTs === 0) {
+              appState.currentWeek = remote.currentWeek;
+            }
+            if (remote.weeks) {
+              appState.weeks = remote.weeks;
+            }
+            appState.lastModified = remoteTs || Date.now();
+            ensureWeekData(appState.currentWeek);
+            saveToLocalOnly();
+            renderAll();
+          }
+          updateSyncStatus('synced', 'Cloud Synced ✓');
+          if (manualTrigger) showToast('Up to date with cloud!');
+        } else {
+          // Row does not exist yet in Supabase — seed it with our current state
+          isSyncingNow = false;
+          await pushToSupabase(true);
+          return;
+        }
+      } catch (err) {
+        console.warn('Supabase pull failed:', err);
+        updateSyncStatus('offline', 'Offline (Saved Locally)');
+        if (manualTrigger) showToast('Offline — using local backup');
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    let saveTimeout = null;
+    function saveState(showToastMsg = null) {
+      appState.lastModified = Date.now();
+      hasPendingLocalChanges = true;
+      saveToLocalOnly();
+      updateSyncStatus('syncing', 'Syncing...');
 
       if (showToastMsg) {
         showToast(showToastMsg);
       }
 
-      if (db && currentUser && !isRemoteSyncing) {
-        clearTimeout(saveTimeout);
-        saveTimeout = setTimeout(async () => {
-          try {
-            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'trackerState', 'main');
-            await setDoc(docRef, {
-              partnerAName: appState.partnerAName,
-              partnerBName: appState.partnerBName,
-              startPregnancyWeek: appState.startPregnancyWeek,
-              weeks: appState.weeks,
-              updatedAt: Date.now()
-            }, { merge: true });
-          } catch (err) {
-            console.error('Firestore sync error:', err);
-          }
-        }, 400);
-      }
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        pushToSupabase(true);
+      }, 500);
     }
 
-    async function initFirebaseIfAvailable() {
-      if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-      try {
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const fbApp = initializeApp(firebaseConfig);
-        auth = getAuth(fbApp);
-        db = getFirestore(fbApp);
+    function startCloudSyncEngine() {
+      // Initial load from cloud
+      pullFromSupabase(false);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+      // Poll every 10 seconds when tab is visible
+      pollIntervalId = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          pullFromSupabase(false);
         }
+      }, 10000);
 
-        onAuthStateChanged(auth, (user) => {
-          currentUser = user;
-          if (!user) return;
+      // Pull immediately when switching back to the app/tab on iPhone
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          pullFromSupabase(false);
+        }
+      });
 
-          const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'trackerState', 'main');
-          onSnapshot(docRef, (snap) => {
-            if (snap.exists()) {
-              const remote = snap.data();
-              isRemoteSyncing = true;
-              appState.partnerAName = remote.partnerAName || appState.partnerAName;
-              appState.partnerBName = remote.partnerBName || appState.partnerBName;
-              appState.startPregnancyWeek = remote.startPregnancyWeek || appState.startPregnancyWeek;
-              if (remote.weeks) {
-                appState.weeks = remote.weeks;
-              }
-              ensureWeekData(appState.currentWeek);
-              renderAll();
-              isRemoteSyncing = false;
-            } else {
-              saveState();
-            }
-          }, (error) => {
-            console.warn('Firestore snapshot listener fallback to local:', error);
-          });
-        });
-      } catch (err) {
-        console.warn('Running in standalone local mode:', err);
-      }
+      window.addEventListener('focus', () => {
+        pullFromSupabase(false);
+      });
     }
 
     // --- 4. UI Rendering ---
@@ -851,7 +973,8 @@
 
     function renderHeaderAndDashboard() {
       const pregWeek = Number(appState.startPregnancyWeek) + (appState.currentWeek - 1);
-      document.getElementById('pregnancy-badge').textContent = `Week ${pregWeek} Prenatal`;
+      const pregBadgeEl = document.getElementById('pregnancy-badge');
+      if (pregBadgeEl) pregBadgeEl.textContent = `Week ${pregWeek} Prenatal`;
       document.getElementById('current-week-label').textContent = `Week ${appState.currentWeek}`;
       document.getElementById('current-preg-sub').textContent = `${pregWeek}w Pregnant`;
 
@@ -1299,11 +1422,23 @@
 
     // --- 6. Event Wiring & Export ---
     function setupGlobalEvents() {
+      // Manual Sync Now button
+      const syncNowBtn = document.getElementById('btn-sync-now');
+      if (syncNowBtn) {
+        syncNowBtn.addEventListener('click', async () => {
+          if (hasPendingLocalChanges) {
+            await pushToSupabase(false);
+          } else {
+            await pullFromSupabase(true);
+          }
+        });
+      }
+
       // View toggles
       document.querySelectorAll('.view-toggle-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           appState.viewMode = btn.dataset.view;
-          saveState();
+          saveToLocalOnly();
           renderAll();
         });
       });
@@ -1313,7 +1448,7 @@
         if (appState.currentWeek > 1) {
           appState.currentWeek--;
           ensureWeekData(appState.currentWeek);
-          saveState();
+          saveToLocalOnly();
           renderAll();
         }
       });
@@ -1321,7 +1456,7 @@
       document.getElementById('next-week-btn').addEventListener('click', () => {
         appState.currentWeek++;
         ensureWeekData(appState.currentWeek);
-        saveState();
+        saveToLocalOnly();
         renderAll();
       });
 
@@ -1464,7 +1599,7 @@
       loadFromLocal();
       setupGlobalEvents();
       renderAll();
-      initFirebaseIfAvailable();
+      startCloudSyncEngine();
     });
   </script>
 </body>
