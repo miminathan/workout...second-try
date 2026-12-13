@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TogetherStrong — Couple's Strength & Prenatal Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['DM Sans', 'sans-serif'],
+            serif: ['Fraunces', 'serif'],
+          },
+          colors: {
+            sand: {
+              50: '#FAF8F5',
+              100: '#F4EFE6',
+              200: '#E8DFD1',
+              300: '#D5C7B2',
+            },
+            sage: {
+              50: '#F2F6F3',
+              100: '#E1ECE4',
+              200: '#C3D9C9',
+              500: '#5C836B',
+              600: '#496A56',
+              700: '#395343',
+            },
+            terracotta: {
+              50: '#FDF5F2',
+              100: '#F9E6DF',
+              500: '#C96E4B',
+              600: '#B05A39',
+            },
+            slateink: {
+              700: '#3B4248',
+              800: '#272C30',
+              900: '#1A1E21',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1A1E21;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4EFE6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5C7B2;
+      border-radius: 9999px;
+    }
+    .checkbox-pop {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+    }
+    .checkbox-pop:active {
+      transform: scale(0.9);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sage-200 selection:text-slateink-900">
+
+  <!-- Top Navigation & Partner Setup Header -->
+  <header class="sticky top-0 z-30 bg-sand-50/95 backdrop-blur-md border-b border-sand-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-sm">
+          <!-- Dumbbell + Heart Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h-2a1 1 0 00-1 1v9a1 1 0 001 1h2m11-11h2a1 1 0 011 1v9a1 1 0 01-1 1h-2M6.5 12h11M9 5v14m6-14v14" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif font-semibold text-lg sm:text-xl tracking-tight text-slateink-900 leading-tight">
+            TogetherStrong
+          </h1>
+          <p class="text-xs text-slateink-700 flex items-center gap-1.5">
+            <span>4-Day Upper/Lower</span>
+            <span>•</span>
+            <span id="pregnancy-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-terracotta-100 text-terracotta-600">
+              Week 22 Prenatal
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Edit Names, Safety Cues, Export -->
+      <div class="flex items-center gap-2">
+        <button id="btn-safety-guide" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-terracotta-50 text-terracotta-600 border border-terracotta-100 hover:bg-terracotta-100 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden sm:inline">Prenatal Cues</span>
+          <span class="sm:hidden">Cues</span>
+        </button>
+
+        <button id="btn-settings" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slateink-800 border border-sand-200 hover:bg-sand-100 transition">
+          <svg class="w-4 h-4 text-slateink-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Names & Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 pb-28">
+
+    <!-- Top Dashboard: Week Selector & Partner Progress Cards -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      
+      <!-- Week Navigator & Streak Card -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 border border-sand-200 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Training Block</span>
+            <div class="flex items-center gap-2 mt-1">
+              <button id="prev-week-btn" type="button" aria-label="Previous Week" class="w-9 h-9 rounded-xl bg-sand-100 hover:bg-sand-200 flex items-center justify-center text-slateink-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <div class="px-3 py-1.5 rounded-xl bg-sand-50 border border-sand-200 text-center min-w-[125px]">
+                <div id="current-week-label" class="font-serif font-bold text-lg text-slateink-900 leading-none">Week 1</div>
+                <div id="current-preg-sub" class="text-[11px] text-terracotta-600 font-medium mt-0.5">22w Pregnant</div>
+              </div>
+              <button id="next-week-btn" type="button" aria-label="Next Week" class="w-9 h-9 rounded-xl bg-sand-100 hover:bg-sand-200 flex items-center justify-center text-slateink-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Start New Week Quick Action -->
+          <button id="btn-start-next-week" type="button" class="px-3 py-2 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-xs font-semibold transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>New Week</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-sand-100">
+          <div class="bg-sand-50 rounded-2xl p-3">
+            <div class="text-xs text-slateink-700">Together Streak</div>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="stat-streak" class="font-serif font-bold text-2xl text-slateink-900">0</span>
+              <span class="text-xs font-medium text-sage-600">weeks active</span>
+            </div>
+          </div>
+          <div class="bg-sand-50 rounded-2xl p-3">
+            <div class="text-xs text-slateink-700">All-Time Sessions</div>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="stat-total-workouts" class="font-serif font-bold text-2xl text-slateink-900">0</span>
+              <span class="text-xs font-medium text-slateink-700">completed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Partner A & Partner B Weekly Progress Cards -->
+      <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Partner A (Wife / Prenatal) -->
+        <div class="bg-white rounded-3xl p-5 border border-sand-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-terracotta-50 text-terracotta-600">
+                Prenatal Core & Strength
+              </span>
+              <h2 id="partnerA-card-name" class="font-serif font-bold text-xl text-slateink-900 mt-1.5">Mimi</h2>
+            </div>
+            <div id="partnerA-ring-pct" class="w-12 h-12 rounded-2xl bg-terracotta-50 border border-terracotta-100 flex items-center justify-center font-bold text-sm text-terracotta-600">
+              0%
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="flex justify-between text-xs font-medium text-slateink-700 mb-1.5">
+              <span>Weekly Sessions</span>
+              <span id="partnerA-session-count">0 / 5 Days</span>
+            </div>
+            <div class="w-full h-2.5 bg-sand-100 rounded-full overflow-hidden">
+              <div id="partnerA-progress-bar" class="h-full bg-terracotta-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="partnerA-exercise-count" class="text-[11px] text-slateink-700 mt-2">0 of 22 exercises logged this week</p>
+          </div>
+        </div>
+
+        <!-- Partner B (Husband) -->
+        <div class="bg-white rounded-3xl p-5 border border-sand-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-50 text-sage-700">
+                Hypertrophy & Strength
+              </span>
+              <h2 id="partnerB-card-name" class="font-serif font-bold text-xl text-slateink-900 mt-1.5">Nathan</h2>
+            </div>
+            <div id="partnerB-ring-pct" class="w-12 h-12 rounded-2xl bg-sage-50 border border-sage-200 flex items-center justify-center font-bold text-sm text-sage-700">
+              0%
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="flex justify-between text-xs font-medium text-slateink-700 mb-1.5">
+              <span>Weekly Sessions</span>
+              <span id="partnerB-session-count">0 / 5 Days</span>
+            </div>
+            <div class="w-full h-2.5 bg-sand-100 rounded-full overflow-hidden">
+              <div id="partnerB-progress-bar" class="h-full bg-sage-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="partnerB-exercise-count" class="text-[11px] text-slateink-700 mt-2">0 of 22 exercises logged this week</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Mode Switcher & Day Tabs -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-sand-200 shadow-sm">
+        <!-- Day Selector Pills -->
+        <div id="day-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Partner View Toggle (Both Side-by-Side / Partner A / Partner B) -->
+        <div class="flex items-center bg-sand-100 p-1 rounded-xl self-start sm:self-auto shrink-0">
+          <button type="button" data-view="both" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slateink-900 shadow-sm">
+            Side-by-Side
+          </button>
+          <button type="button" data-view="partnerA" id="toggle-partnerA-btn" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slateink-700 hover:text-slateink-900">
+            Mimi
+          </button>
+          <button type="button" data-view="partnerB" id="toggle-partnerB-btn" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slateink-700 hover:text-slateink-900">
+            Nathan
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Day Workout Container -->
+      <div id="active-day-container" class="space-y-4">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Rest Timer Bar -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md">
+    <div class="bg-slateink-900 text-white rounded-2xl px-4 py-3 shadow-xl border border-slateink-700 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-slateink-800 flex items-center justify-center text-sage-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-sand-300 font-medium">Rest Timer</div>
+          <div id="timer-display" class="font-serif font-bold text-xl leading-none tabular-nums">01:30</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button type="button" data-seconds="60" class="timer-preset-btn px-2.5 py-1.5 rounded-xl bg-slateink-800 hover:bg-slateink-700 text-xs font-semibold text-sand-100 transition">
+          60s
+        </button>
+        <button type="button" data-seconds="90" class="timer-preset-btn px-2.5 py-1.5 rounded-xl bg-slateink-800 hover:bg-slateink-700 text-xs font-semibold text-sand-100 transition">
+          90s
+        </button>
+        <button type="button" id="timer-toggle-btn" class="px-3.5 py-1.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-xs font-bold text-white transition">
+          Start
+        </button>
+        <button type="button" id="timer-reset-btn" aria-label="Reset timer" class="p-1.5 rounded-xl bg-slateink-800 hover:bg-slateink-700 text-sand-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 right-4 z-50 transform translate-x-full opacity-0 transition-all duration-300 bg-slateink-900 text-white px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2.5 max-w-xs">
+    <span class="w-2 h-2 rounded-full bg-sage-500"></span>
+    <span id="toast-message">Saved!</span>
+  </div>
+
+  <!-- Modal: Prenatal Safety & Form Cues -->
+  <div id="modal-safety" class="fixed inset-0 z-50 hidden bg-slateink-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border border-sand-200 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-sand-100 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracotta-600">Weeks 22–40 Guidelines</span>
+          <h3 class="font-serif font-bold text-xl text-slateink-900">Prenatal Strength & Core Cues</h3>
+        </div>
+        <button type="button" class="close-modal-btn w-9 h-9 rounded-xl bg-sand-100 hover:bg-sand-200 flex items-center justify-center text-slateink-800">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm text-slateink-800 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-terracotta-50 border border-terracotta-100">
+          <div class="font-bold text-terracotta-600 mb-1">1. The "Connection Breath"</div>
+          <p>Inhale through your nose so your ribs and pelvic floor expand and relax. <strong>Exhale through your mouth as you exert effort</strong> (standing from a squat, pressing weights), gently drawing your lower belly inward and upward like zipping tight jeans.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-sand-50 border border-sand-200">
+          <div class="font-bold text-slateink-900 mb-1">2. Watch for Midline Coning / Doming</div>
+          <p>Glance at your abdomen during presses, Bird-Dogs, and side planks. If you notice a vertical ridge or "dome" pushing outward down the center, lighten the load, slow down your exhale, or elevate your incline angle.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-sage-50 border border-sage-200">
+          <div class="font-bold text-sage-700 mb-1">3. Equipment & Setup Tips</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Exercise Ball Chest Press:</strong> Keep head, neck, and upper back supported on the ball with hips bridged so your torso stays at a 30–45° incline.</li>
+            <li><strong>Progressive Overload:</strong> When 12 reps feel manageable with zero coning, bump dumbbells up by 2.5–5 lbs or add a 2-second pause at the bottom.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button type="button" class="close-modal-btn px-5 py-2.5 rounded-xl bg-slateink-900 text-white text-sm font-semibold hover:bg-slateink-800 transition">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings, Partner Names & Data Export -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-slateink-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border border-sand-200 shadow-2xl space-y-5 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-sand-100 pb-3">
+        <h3 class="font-serif font-bold text-xl text-slateink-900">Customize Names & Backup Data</h3>
+        <button type="button" class="close-modal-btn w-9 h-9 rounded-xl bg-sand-100 hover:bg-sand-200 flex items-center justify-center text-slateink-800">✕</button>
+      </div>
+
+      <form id="settings-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slateink-700 mb-1">Partner A Name (Prenatal)</label>
+            <input type="text" id="input-partnerA-name" class="w-full px-3.5 py-2.5 rounded-xl border border-sand-200 bg-sand-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm font-medium" placeholder="Mimi" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slateink-700 mb-1">Partner B Name</label>
+            <input type="text" id="input-partnerB-name" class="w-full px-3.5 py-2.5 rounded-xl border border-sand-200 bg-sand-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm font-medium" placeholder="Nathan" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slateink-700 mb-1">Starting Pregnancy Week (Week 1 of Plan)</label>
+          <input type="number" id="input-start-preg-week" min="1" max="42" class="w-full px-3.5 py-2.5 rounded-xl border border-sand-200 bg-sand-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-500 text-sm font-medium" value="22" />
+          <p class="text-[11px] text-slateink-700 mt-1">Automatically increments as you advance from Week 1 to Week 2, Week 3, etc.</p>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold transition">
+            Save Preferences
+          </button>
+        </div>
+      </form>
+
+      <div class="border-t border-sand-200 pt-4 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slateink-700">Export & History</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" id="btn-export-csv" class="px-4 py-2.5 rounded-xl bg-sand-100 hover:bg-sand-200 text-slateink-900 text-xs font-semibold transition flex items-center justify-center gap-2">
+            <span>Download CSV Spreadsheet</span>
+          </button>
+          <button type="button" id="btn-export-json" class="px-4 py-2.5 rounded-xl bg-sand-100 hover:bg-sand-200 text-slateink-900 text-xs font-semibold transition flex items-center justify-center gap-2">
+            <span>Download JSON Backup</span>
+          </button>
+        </div>
+
+        <div class="pt-2">
+          <button type="button" id="btn-reset-current-week" class="w-full px-4 py-2.5 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 text-terracotta-600 border border-terracotta-100 text-xs font-semibold transition">
+            Clear Checkmarks for Current Week Only
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- 1. Workout Curriculum Data (4-Day Upper/Lower + Active Recovery) ---
+    const WORKOUT_DAYS = [
+      {
+        id: 'day1',
+        shortLabel: 'Mon · Upper A',
+        dayName: 'Monday',
+        title: 'Upper Body A: Push, Shoulders & Arm Definition',
+        duration: '35–45 min',
+        focus: 'Chest, Shoulders, Triceps & Anti-Rotation Core',
+        exercises: [
+          {
+            id: 'd1_e1',
+            setsReps: '3 sets × 10–12 reps',
+            shared: false,
+            partnerA: {
+              name: 'Incline Dumbbell Chest Press (on Exercise Ball)',
+              cue: 'Rest upper back on ball, hips lifted; keep torso above 30–45° incline. Exhale as you press.'
+            },
+            partnerB: {
+              name: 'Flat Dumbbell Chest Press',
+              cue: 'Lower elbows at a 45° angle until upper arms touch floor/bench; press smoothly.'
+            }
+          },
+          {
+            id: 'd1_e2',
+            setsReps: '3 sets × 10–12 reps',
+            shared: true,
+            name: 'Seated Dumbbell Overhead Press (on Exercise Ball)',
+            cueA: 'Sit tall on ball, ribs stacked over pelvis; exhale as weights press overhead.',
+            cueB: 'Sit tall on exercise ball or bench for core stability; avoid flaring lower ribs.'
+          },
+          {
+            id: 'd1_e3',
+            setsReps: '3 sets × 12–15 reps',
+            shared: true,
+            name: 'Lateral Raises (Light Dumbbells or Bands)',
+            cueA: 'Lead with elbows to shoulder height; builds shoulder cap & arm definition.',
+            cueB: 'Control the descent for 2 seconds; keep traps relaxed.'
+          },
+          {
+            id: 'd1_e4',
+            setsReps: '3 sets × 12–15 reps',
+            shared: true,
+            name: 'Overhead Tricep Extensions',
+            cueA: 'Hold one heavier dumbbell with both hands (or use band); keep elbows tucked.',
+            cueB: 'Full stretch behind head, lock out smoothly at the top.'
+          },
+          {
+            id: 'd1_e5',
+            setsReps: '3 sets × 10 / side',
+            shared: false,
+            partnerA: {
+              name: 'Half-Kneeling Pallof Press (Band)',
+              cue: 'Anchor band at chest height; exhale & press straight out, resisting torso twist.'
+            },
+            partnerB: {
+              name: 'Plank Shoulder Taps',
+              cue: 'Keep hips square to the floor; slow, controlled taps without swaying.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'day2',
+        shortLabel: 'Tue · Lower A',
+        dayName: 'Tuesday',
+        title: 'Lower Body A: Quads, Glutes & Core Stability',
+        duration: '40–45 min',
+        focus: 'Squats, Lunges, Elevated Glutes & Deep Core',
+        exercises: [
+          {
+            id: 'd2_e1',
+            setsReps: '4 sets × 10–12 reps',
+            shared: true,
+            name: 'Goblet Squats',
+            cueA: 'Hold heavy dumbbell at chest; inhale down, exhale as you stand & gently lift pelvic floor.',
+            cueB: 'Chest proud, knees tracking over toes; pause 1 second at the bottom.'
+          },
+          {
+            id: 'd2_e2',
+            setsReps: '3 sets × 10 / leg',
+            shared: true,
+            name: 'Reverse Lunges',
+            cueA: 'Use dumbbells or bodyweight; lightly touch a wall/chair if balance shifts.',
+            cueB: 'Drive through front heel to stand; keep torso upright.'
+          },
+          {
+            id: 'd2_e3',
+            setsReps: '3 sets × 12–15 reps',
+            shared: false,
+            partnerA: {
+              name: 'Upper-Back Elevated Glute Bridge (Band)',
+              cue: 'Upper back on exercise ball or couch edge (head above heart); band above knees.'
+            },
+            partnerB: {
+              name: 'Floor Glute Bridge (Weighted)',
+              cue: 'Dumbbell across hips; pause 2 seconds at peak glute squeeze.'
+            }
+          },
+          {
+            id: 'd2_e4',
+            setsReps: '3 sets × 15–20 reps',
+            shared: true,
+            name: 'Standing Calf Raises',
+            cueA: 'Hold dumbbells at sides; full rise onto balls of feet.',
+            cueB: 'Pause at top and lower slowly for full ankle stretch.'
+          },
+          {
+            id: 'd2_e5',
+            setsReps: '3 sets',
+            shared: false,
+            partnerA: {
+              name: 'Bear Hover Holds (10–15s) or Ball Wall Squats',
+              cue: 'On all fours, exhale to draw belly button gently toward spine; hover knees 1 inch.'
+            },
+            partnerB: {
+              name: 'Dead Bugs (10 reps / side)',
+              cue: 'Press lower back firmly into floor while extending opposite arm and leg.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'day3',
+        shortLabel: 'Wed · Recovery',
+        dayName: 'Wednesday',
+        title: 'Active Recovery: Walk & Mobility',
+        duration: '20–30 min',
+        focus: 'Low-Impact Cardio, Pelvic Floor Relaxation & Posture',
+        exercises: [
+          {
+            id: 'd3_e1',
+            setsReps: '20–30 mins',
+            shared: true,
+            name: 'Brisk Outdoor or Treadmill Walk',
+            cueA: 'Conversational pace; focus on relaxed shoulders and natural arm swing.',
+            cueB: 'Steady brisk pace to boost blood flow and recovery.'
+          },
+          {
+            id: 'd3_e2',
+            setsReps: '8–10 mins',
+            shared: false,
+            partnerA: {
+              name: 'Pelvic Floor Drops, Cat-Cow & Thread-the-Needle',
+              cue: 'Focus on full belly/rib expansion on inhales to release pelvic floor tension.'
+            },
+            partnerB: {
+              name: 'Thoracic Openers, World’s Greatest Stretch & Hip Flexors',
+              cue: 'Open up chest and hips after desk time or heavy lifting.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'day4',
+        shortLabel: 'Thu · Upper B',
+        dayName: 'Thursday',
+        title: 'Upper Body B: Back, Biceps & Arm Definition',
+        duration: '35–45 min',
+        focus: 'Upper Back Posture, Biceps, Triceps & Midline Control',
+        exercises: [
+          {
+            id: 'd4_e1',
+            setsReps: '4 sets × 10–12 / arm',
+            shared: true,
+            name: 'Single-Arm Dumbbell Row',
+            cueA: 'Brace free hand on sturdy chair or exercise ball; pull hip-to-hip.',
+            cueB: 'Keep back flat and pull elbow past torso; squeeze lat at top.'
+          },
+          {
+            id: 'd4_e2',
+            setsReps: '3 sets × 12–15 reps',
+            shared: true,
+            name: 'Banded Lat Pulldown or Face Pulls',
+            cueA: 'Anchor band high on door; pull toward upper chest/forehead for posture.',
+            cueB: 'Externally rotate thumbs back on face pulls to hit rear delts.'
+          },
+          {
+            id: 'd4_e3',
+            setsReps: '3 sets × 10–12 reps',
+            shared: true,
+            name: 'Dumbbell Bicep Curls (Alternating or Hammer)',
+            cueA: 'Keep elbows pinned to ribs; lower weights for a slow 2–3 count.',
+            cueB: 'Avoid swinging torso; full extension at the bottom.'
+          },
+          {
+            id: 'd4_e4',
+            setsReps: '3 sets × 12–15 reps',
+            shared: true,
+            name: 'Tricep Kickbacks or Band Pushdowns',
+            cueA: 'Lock upper arm parallel to torso and extend fully for tricep definition.',
+            cueB: 'Squeeze triceps hard for 1 second at full extension.'
+          },
+          {
+            id: 'd4_e5',
+            setsReps: '3 sets',
+            shared: false,
+            partnerA: {
+              name: 'Slow Bird-Dogs (8 reps / side)',
+              cue: 'Exhale as you extend opposite arm/leg; keep hips level and watch for coning.'
+            },
+            partnerB: {
+              name: 'Hollow Body Hold (20–30 seconds)',
+              cue: 'Lower back glued to floor; arms overhead and legs extended.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'day5',
+        shortLabel: 'Fri · Lower B',
+        dayName: 'Friday',
+        title: 'Lower Body B: Hamstrings, Glutes & Lateral Stability',
+        duration: '40–45 min',
+        focus: 'Posterior Chain, Single-Leg Strength & Obliques',
+        exercises: [
+          {
+            id: 'd5_e1',
+            setsReps: '4 sets × 10–12 reps',
+            shared: true,
+            name: 'Dumbbell Romanian Deadlifts (RDLs)',
+            cueA: 'Widen stance slightly as bump grows; hinge hips back with soft knees.',
+            cueB: 'Keep dumbbells skimming thighs; feel deep hamstring stretch before driving hips forward.'
+          },
+          {
+            id: 'd5_e2',
+            setsReps: '3 sets × 10 / leg',
+            shared: true,
+            name: 'Step-Ups or Split Squats',
+            cueA: 'Use a sturdy low step/bench; exhale as you drive through the lead heel.',
+            cueB: 'Control the lowering phase; avoid pushing off the back foot.'
+          },
+          {
+            id: 'd5_e3',
+            setsReps: '3 sets × 12 each',
+            shared: true,
+            name: 'Banded Lateral Walks + Ankle-Weight Donkey Kicks',
+            cueA: 'Band around ankles/knees for 12 steps each way, then 12 ankle-weight kicks/side.',
+            cueB: 'Keep tension on the band the entire set; avoid arching lower back on kicks.'
+          },
+          {
+            id: 'd5_e4',
+            setsReps: '3 sets × 10–12 reps',
+            shared: false,
+            partnerA: {
+              name: 'Seated Ball Squeezes or Standing Ankle-Weight Hamstring Curls',
+              cue: 'Sit tall on ball, squeeze pillow/small ball between knees on 5s exhale (or standing curls).'
+            },
+            partnerB: {
+              name: 'Exercise Ball Hamstring Curls (Supine)',
+              cue: 'Lying on back, hips lifted, pull heels toward glutes on the exercise ball.'
+            }
+          },
+          {
+            id: 'd5_e5',
+            setsReps: '3 sets × 20–30s / side',
+            shared: false,
+            partnerA: {
+              name: 'Modified Side Plank (from Knees)',
+              cue: 'Stack elbow under shoulder, knees bent; lift hips and breathe steadily into ribs.'
+            },
+            partnerB: {
+              name: 'Full Side Plank',
+              cue: 'Legs straight and stacked; maintain straight line from head to heels.'
+            }
+          }
+        ]
+      }
+    ];
+
+    // --- 2. State Management ---
+    const LOCAL_STORAGE_KEY = 'togetherstrong_tracker_v1';
+
+    let appState = {
+      partnerAName: 'Mimi',
+      partnerBName: 'Nathan',
+      startPregnancyWeek: 22,
+      currentWeek: 1,
+      activeDayId: 'day1',
+      viewMode: 'both', // 'both' | 'partnerA' | 'partnerB'
+      // weeks: { [weekNum]: { partnerA: { completedDays: {}, exercises: { [exId]: { done, weight, notes, coningCheck } } }, partnerB: ... } }
+      weeks: {}
+    };
+
+    // Firebase variables
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isRemoteSyncing = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'togetherstrong-app';
+
+    function ensureWeekData(weekNum) {
+      if (!appState.weeks[weekNum]) {
+        appState.weeks[weekNum] = {
+          partnerA: { completedDays: {}, exercises: {} },
+          partnerB: { completedDays: {}, exercises: {} }
+        };
+      }
+      if (!appState.weeks[weekNum].partnerA) {
+        appState.weeks[weekNum].partnerA = { completedDays: {}, exercises: {} };
+      }
+      if (!appState.weeks[weekNum].partnerB) {
+        appState.weeks[weekNum].partnerB = { completedDays: {}, exercises: {} };
+      }
+      return appState.weeks[weekNum];
+    }
+
+    function getPreviousWeekWeight(partnerKey, exId, currentWeekNum) {
+      for (let w = currentWeekNum - 1; w >= 1; w--) {
+        const wData = appState.weeks[w]?.[partnerKey]?.exercises?.[exId];
+        if (wData && wData.weight && wData.weight.trim() !== '') {
+          return { week: w, weight: wData.weight.trim() };
+        }
+      }
+      return null;
+    }
+
+    // --- 3. Persistence (LocalStorage + Optional Firestore) ---
+    function loadFromLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not read local backup:', e);
+      }
+      ensureWeekData(appState.currentWeek);
+    }
+
+    let saveTimeout = null;
+    function saveState(showToastMsg = null) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Local save error:', e);
+      }
+
+      if (showToastMsg) {
+        showToast(showToastMsg);
+      }
+
+      if (db && currentUser && !isRemoteSyncing) {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(async () => {
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'trackerState', 'main');
+            await setDoc(docRef, {
+              partnerAName: appState.partnerAName,
+              partnerBName: appState.partnerBName,
+              startPregnancyWeek: appState.startPregnancyWeek,
+              weeks: appState.weeks,
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.error('Firestore sync error:', err);
+          }
+        }, 400);
+      }
+    }
+
+    async function initFirebaseIfAvailable() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const fbApp = initializeApp(firebaseConfig);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (!user) return;
+
+          const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'trackerState', 'main');
+          onSnapshot(docRef, (snap) => {
+            if (snap.exists()) {
+              const remote = snap.data();
+              isRemoteSyncing = true;
+              appState.partnerAName = remote.partnerAName || appState.partnerAName;
+              appState.partnerBName = remote.partnerBName || appState.partnerBName;
+              appState.startPregnancyWeek = remote.startPregnancyWeek || appState.startPregnancyWeek;
+              if (remote.weeks) {
+                appState.weeks = remote.weeks;
+              }
+              ensureWeekData(appState.currentWeek);
+              renderAll();
+              isRemoteSyncing = false;
+            } else {
+              saveState();
+            }
+          }, (error) => {
+            console.warn('Firestore snapshot listener fallback to local:', error);
+          });
+        });
+      } catch (err) {
+        console.warn('Running in standalone local mode:', err);
+      }
+    }
+
+    // --- 4. UI Rendering ---
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      toast.classList.remove('translate-x-full', 'opacity-0');
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.classList.add('translate-x-full', 'opacity-0');
+      }, 2400);
+    }
+
+    function calculateStats() {
+      const weekData = ensureWeekData(appState.currentWeek);
+      const totalExercisesCount = WORKOUT_DAYS.reduce((acc, d) => acc + d.exercises.length, 0);
+
+      // Current week counts
+      let aDoneEx = 0;
+      let bDoneEx = 0;
+      WORKOUT_DAYS.forEach(d => {
+        d.exercises.forEach(ex => {
+          if (weekData.partnerA.exercises[ex.id]?.done) aDoneEx++;
+          if (weekData.partnerB.exercises[ex.id]?.done) bDoneEx++;
+        });
+      });
+
+      const aDaysDone = WORKOUT_DAYS.filter(d => weekData.partnerA.completedDays[d.id]).length;
+      const bDaysDone = WORKOUT_DAYS.filter(d => weekData.partnerB.completedDays[d.id]).length;
+
+      // All-time stats & active week streak
+      let allTimeSessions = 0;
+      let activeWeeks = 0;
+      Object.keys(appState.weeks).forEach(wKey => {
+        const w = appState.weeks[wKey];
+        const aC = Object.values(w.partnerA?.completedDays || {}).filter(Boolean).length;
+        const bC = Object.values(w.partnerB?.completedDays || {}).filter(Boolean).length;
+        allTimeSessions += (aC + bC);
+        if (aC > 0 || bC > 0) activeWeeks++;
+      });
+
+      return {
+        totalExercisesCount,
+        aDoneEx,
+        bDoneEx,
+        aDaysDone,
+        bDaysDone,
+        allTimeSessions,
+        activeWeeks
+      };
+    }
+
+    function renderHeaderAndDashboard() {
+      const pregWeek = Number(appState.startPregnancyWeek) + (appState.currentWeek - 1);
+      document.getElementById('pregnancy-badge').textContent = `Week ${pregWeek} Prenatal`;
+      document.getElementById('current-week-label').textContent = `Week ${appState.currentWeek}`;
+      document.getElementById('current-preg-sub').textContent = `${pregWeek}w Pregnant`;
+
+      document.getElementById('partnerA-card-name').textContent = appState.partnerAName;
+      document.getElementById('partnerB-card-name').textContent = appState.partnerBName;
+      document.getElementById('toggle-partnerA-btn').textContent = appState.partnerAName;
+      document.getElementById('toggle-partnerB-btn').textContent = appState.partnerBName;
+
+      const stats = calculateStats();
+      const aPct = Math.round((stats.aDoneEx / stats.totalExercisesCount) * 100);
+      const bPct = Math.round((stats.bDoneEx / stats.totalExercisesCount) * 100);
+
+      document.getElementById('partnerA-ring-pct').textContent = `${aPct}%`;
+      document.getElementById('partnerA-session-count').textContent = `${stats.aDaysDone} / 5 Days`;
+      document.getElementById('partnerA-progress-bar').style.width = `${aPct}%`;
+      document.getElementById('partnerA-exercise-count').textContent = `${stats.aDoneEx} of ${stats.totalExercisesCount} exercises logged this week`;
+
+      document.getElementById('partnerB-ring-pct').textContent = `${bPct}%`;
+      document.getElementById('partnerB-session-count').textContent = `${stats.bDaysDone} / 5 Days`;
+      document.getElementById('partnerB-progress-bar').style.width = `${bPct}%`;
+      document.getElementById('partnerB-exercise-count').textContent = `${stats.bDoneEx} of ${stats.totalExercisesCount} exercises logged this week`;
+
+      document.getElementById('stat-streak').textContent = stats.activeWeeks;
+      document.getElementById('stat-total-workouts').textContent = stats.allTimeSessions;
+
+      // Update view toggle active styling
+      document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        const isActive = btn.dataset.view === appState.viewMode;
+        if (isActive) {
+          btn.classList.add('bg-white', 'text-slateink-900', 'shadow-sm');
+          btn.classList.remove('text-slateink-700');
+        } else {
+          btn.classList.remove('bg-white', 'text-slateink-900', 'shadow-sm');
+          btn.classList.add('text-slateink-700');
+        }
+      });
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('day-tabs');
+      const weekData = ensureWeekData(appState.currentWeek);
+
+      container.innerHTML = WORKOUT_DAYS.map(day => {
+        const isActive = day.id === appState.activeDayId;
+        const aDone = !!weekData.partnerA.completedDays[day.id];
+        const bDone = !!weekData.partnerB.completedDays[day.id];
+        const bothDone = aDone && bDone;
+
+        let statusDot = '';
+        if (bothDone) {
+          statusDot = `<span class="w-2 h-2 rounded-full bg-sage-500" title="Both completed"></span>`;
+        } else if (aDone || bDone) {
+          statusDot = `<span class="w-2 h-2 rounded-full bg-terracotta-500" title="One partner completed"></span>`;
+        }
+
+        return `
+          <button type="button" data-day-id="${day.id}" class="day-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 ${
+            isActive
+              ? 'bg-slateink-900 text-white shadow-xs'
+              : 'bg-sand-50 text-slateink-700 hover:bg-sand-100'
+          }">
+            <span>${day.shortLabel}</span>
+            ${statusDot}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.day-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.activeDayId = btn.dataset.dayId;
+          renderDayTabs();
+          renderActiveDay();
+        });
+      });
+    }
+
+    function renderPartnerColumn(day, partnerKey) {
+      const isPartnerA = partnerKey === 'partnerA';
+      const partnerName = isPartnerA ? appState.partnerAName : appState.partnerBName;
+      const weekData = ensureWeekData(appState.currentWeek);
+      const partnerState = weekData[partnerKey];
+      const isDayComplete = !!partnerState.completedDays[day.id];
+
+      const accentBadge = isPartnerA
+        ? 'bg-terracotta-50 text-terracotta-600 border-terracotta-100'
+        : 'bg-sage-50 text-sage-700 border-sage-200';
+
+      const completeBtnStyle = isDayComplete
+        ? (isPartnerA
+            ? 'bg-terracotta-500 text-white border-terracotta-500'
+            : 'bg-sage-600 text-white border-sage-600')
+        : 'bg-white hover:bg-sand-50 text-slateink-900 border-sand-300';
+
+      const exercisesHtml = day.exercises.map((ex, idx) => {
+        const exState = partnerState.exercises[ex.id] || { done: false, weight: '', notes: '', coningOk: false };
+        const exTitle = ex.shared ? ex.name : (isPartnerA ? ex.partnerA.name : ex.partnerB.name);
+        const exCue = ex.shared ? (isPartnerA ? ex.cueA : ex.cueB) : (isPartnerA ? ex.partnerA.cue : ex.partnerB.cue);
+        const prevWeight = getPreviousWeekWeight(partnerKey, ex.id, appState.currentWeek);
+
+        const checkBg = exState.done
+          ? (isPartnerA ? 'bg-terracotta-500 border-terracotta-500 text-white' : 'bg-sage-600 border-sage-600 text-white')
+          : 'bg-white border-sand-300 text-transparent hover:border-slateink-700';
+
+        return `
+          <div class="p-4 rounded-2xl border transition-all ${
+            exState.done ? 'bg-sand-50/70 border-sand-200' : 'bg-white border-sand-200 shadow-2xs'
+          }">
+            <div class="flex items-start gap-3">
+              <!-- Large Tap Target Checkbox -->
+              <button type="button"
+                data-action="toggle-ex"
+                data-partner="${partnerKey}"
+                data-ex="${ex.id}"
+                aria-label="Mark ${exTitle} complete"
+                class="checkbox-pop mt-0.5 w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 ${checkBg}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slateink-700">
+                    ${idx + 1}. ${ex.setsReps}
+                  </span>
+                  ${!ex.shared ? `
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${accentBadge}">
+                      ${isPartnerA ? 'Prenatal Mod' : 'Standard'}
+                    </span>
+                  ` : ''}
+                </div>
+
+                <h4 class="font-semibold text-sm sm:text-base text-slateink-900 mt-0.5 leading-snug ${exState.done ? 'line-through opacity-70' : ''}">
+                  ${exTitle}
+                </h4>
+
+                <p class="text-xs text-slateink-700 mt-1 leading-relaxed">
+                  ${exCue}
+                </p>
+
+                <!-- Weight & Reps/Notes Inputs -->
+                <div class="mt-3 grid grid-cols-12 gap-2">
+                  <div class="col-span-5">
+                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-slateink-700 mb-1">
+                      Weight (lbs)
+                    </label>
+                    <input type="text"
+                      data-action="input-weight"
+                      data-partner="${partnerKey}"
+                      data-ex="${ex.id}"
+                      value="${escapeHtml(exState.weight || '')}"
+                      placeholder="${prevWeight ? `Last: ${prevWeight.weight}` : 'e.g. 15 lbs'}"
+                      class="w-full px-2.5 py-1.5 rounded-xl border border-sand-200 bg-sand-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-500 text-xs font-medium text-slateink-900" />
+                  </div>
+                  <div class="col-span-7">
+                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-slateink-700 mb-1">
+                      Sets / Reps / Notes
+                    </label>
+                    <input type="text"
+                      data-action="input-notes"
+                      data-partner="${partnerKey}"
+                      data-ex="${ex.id}"
+                      value="${escapeHtml(exState.notes || '')}"
+                      placeholder="e.g. 3×12 felt strong"
+                      class="w-full px-2.5 py-1.5 rounded-xl border border-sand-200 bg-sand-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-500 text-xs font-medium text-slateink-900" />
+                  </div>
+                </div>
+
+                ${isPartnerA ? `
+                  <div class="mt-2.5 pt-2 border-t border-sand-100 flex items-center justify-between">
+                    <button type="button"
+                      data-action="toggle-coning"
+                      data-partner="partnerA"
+                      data-ex="${ex.id}"
+                      class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-1 rounded-lg transition ${
+                        exState.coningOk
+                          ? 'bg-sage-50 text-sage-700 border border-sage-200'
+                          : 'text-slateink-700 hover:bg-sand-100'
+                      }">
+                      <span>${exState.coningOk ? '✓ Breath & midline steady' : '○ Check breath / zero coning'}</span>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-3xl p-5 border border-sand-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-sand-100">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${accentBadge}">
+                ${isPartnerA ? 'Prenatal Track' : 'Strength Track'}
+              </span>
+              <h3 class="font-serif font-bold text-xl text-slateink-900 mt-1">${escapeHtml(partnerName)}</h3>
+            </div>
+
+            <button type="button"
+              data-action="toggle-day-complete"
+              data-partner="${partnerKey}"
+              data-day="${day.id}"
+              class="px-3.5 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 shadow-2xs ${completeBtnStyle}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>${isDayComplete ? 'Workout Done!' : 'Complete Day'}</span>
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${exercisesHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveDay() {
+      const container = document.getElementById('active-day-container');
+      const day = WORKOUT_DAYS.find(d => d.id === appState.activeDayId) || WORKOUT_DAYS[0];
+
+      const gridClass = appState.viewMode === 'both'
+        ? 'grid grid-cols-1 lg:grid-cols-2 gap-5'
+        : 'grid grid-cols-1 max-w-2xl mx-auto gap-5';
+
+      let columnsHtml = '';
+      if (appState.viewMode === 'both') {
+        columnsHtml = renderPartnerColumn(day, 'partnerA') + renderPartnerColumn(day, 'partnerB');
+      } else if (appState.viewMode === 'partnerA') {
+        columnsHtml = renderPartnerColumn(day, 'partnerA');
+      } else {
+        columnsHtml = renderPartnerColumn(day, 'partnerB');
+      }
+
+      container.innerHTML = `
+        <div class="bg-sand-100/80 rounded-3xl p-5 border border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sage-700">
+              <span>${day.dayName}</span>
+              <span>•</span>
+              <span>${day.duration}</span>
+            </div>
+            <h2 class="font-serif font-bold text-xl sm:text-2xl text-slateink-900 mt-0.5">${day.title}</h2>
+            <p class="text-xs sm:text-sm text-slateink-700 mt-0.5">Focus: ${day.focus}</p>
+          </div>
+
+          <button type="button" id="btn-both-complete-day" class="self-start sm:self-center shrink-0 px-4 py-2.5 rounded-xl bg-slateink-900 hover:bg-slateink-800 text-white text-xs font-semibold transition flex items-center gap-2 shadow-xs">
+            <svg class="w-4 h-4 text-sage-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Mark Both Complete</span>
+          </button>
+        </div>
+
+        <div class="${gridClass}">
+          ${columnsHtml}
+        </div>
+      `;
+
+      attachActiveDayListeners(day);
+    }
+
+    function attachActiveDayListeners(day) {
+      const container = document.getElementById('active-day-container');
+
+      // Mark both partners complete for the day
+      const bothBtn = document.getElementById('btn-both-complete-day');
+      if (bothBtn) {
+        bothBtn.addEventListener('click', () => {
+          const weekData = ensureWeekData(appState.currentWeek);
+          ['partnerA', 'partnerB'].forEach(pKey => {
+            weekData[pKey].completedDays[day.id] = true;
+            day.exercises.forEach(ex => {
+              if (!weekData[pKey].exercises[ex.id]) weekData[pKey].exercises[ex.id] = {};
+              weekData[pKey].exercises[ex.id].done = true;
+            });
+          });
+          saveState(`${day.dayName} logged for both ${appState.partnerAName} & ${appState.partnerBName}!`);
+          renderAll();
+        });
+      }
+
+      // Exercise checkmarks
+      container.querySelectorAll('[data-action="toggle-ex"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pKey = btn.dataset.partner;
+          const exId = btn.dataset.ex;
+          const weekData = ensureWeekData(appState.currentWeek);
+          if (!weekData[pKey].exercises[exId]) weekData[pKey].exercises[exId] = {};
+          const nextDone = !weekData[pKey].exercises[exId].done;
+          weekData[pKey].exercises[exId].done = nextDone;
+
+          // Auto-check if all exercises in the day are now complete
+          const allExDone = day.exercises.every(e => weekData[pKey].exercises[e.id]?.done);
+          if (allExDone) {
+            weekData[pKey].completedDays[day.id] = true;
+          }
+
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Coning / breath check toggle for Partner A
+      container.querySelectorAll('[data-action="toggle-coning"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const exId = btn.dataset.ex;
+          const weekData = ensureWeekData(appState.currentWeek);
+          if (!weekData.partnerA.exercises[exId]) weekData.partnerA.exercises[exId] = {};
+          weekData.partnerA.exercises[exId].coningOk = !weekData.partnerA.exercises[exId].coningOk;
+          saveState();
+          renderActiveDay();
+        });
+      });
+
+      // Day complete button per partner
+      container.querySelectorAll('[data-action="toggle-day-complete"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pKey = btn.dataset.partner;
+          const dayId = btn.dataset.day;
+          const weekData = ensureWeekData(appState.currentWeek);
+          const nextState = !weekData[pKey].completedDays[dayId];
+          weekData[pKey].completedDays[dayId] = nextState;
+
+          if (nextState) {
+            day.exercises.forEach(ex => {
+              if (!weekData[pKey].exercises[ex.id]) weekData[pKey].exercises[ex.id] = {};
+              weekData[pKey].exercises[ex.id].done = true;
+            });
+          }
+
+          const pName = pKey === 'partnerA' ? appState.partnerAName : appState.partnerBName;
+          saveState(nextState ? `Great job, ${pName}! ${day.dayName} complete.` : `${day.dayName} unmarked.`);
+          renderAll();
+        });
+      });
+
+      // Weight inputs
+      container.querySelectorAll('[data-action="input-weight"]').forEach(input => {
+        input.addEventListener('change', () => {
+          const pKey = input.dataset.partner;
+          const exId = input.dataset.ex;
+          const weekData = ensureWeekData(appState.currentWeek);
+          if (!weekData[pKey].exercises[exId]) weekData[pKey].exercises[exId] = {};
+          weekData[pKey].exercises[exId].weight = input.value;
+          saveState('Weight saved');
+        });
+      });
+
+      // Notes inputs
+      container.querySelectorAll('[data-action="input-notes"]').forEach(input => {
+        input.addEventListener('change', () => {
+          const pKey = input.dataset.partner;
+          const exId = input.dataset.ex;
+          const weekData = ensureWeekData(appState.currentWeek);
+          if (!weekData[pKey].exercises[exId]) weekData[pKey].exercises[exId] = {};
+          weekData[pKey].exercises[exId].notes = input.value;
+          saveState('Notes saved');
+        });
+      });
+    }
+
+    function renderAll() {
+      renderHeaderAndDashboard();
+      renderDayTabs();
+      renderActiveDay();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- 5. Rest Timer with Gentle Web Audio Chime ---
+    let timerSeconds = 90;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.6);
+        });
+      } catch (e) {
+        // Audio blocked or unsupported
+      }
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+      const toggleBtn = document.getElementById('timer-toggle-btn');
+      toggleBtn.textContent = timerRunning ? 'Pause' : 'Start';
+      toggleBtn.className = timerRunning
+        ? 'px-3.5 py-1.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-xs font-bold text-white transition'
+        : 'px-3.5 py-1.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-xs font-bold text-white transition';
+    }
+
+    function startTimer() {
+      if (timerRunning) return;
+      if (timerSeconds <= 0) timerSeconds = 90;
+      timerRunning = true;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        if (timerSeconds <= 0) {
+          timerSeconds = 0;
+          clearInterval(timerInterval);
+          timerRunning = false;
+          playGentleChime();
+          showToast('Rest complete — ready for your next set!');
+        }
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      updateTimerUI();
+    }
+
+    // --- 6. Event Wiring & Export ---
+    function setupGlobalEvents() {
+      // View toggles
+      document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.viewMode = btn.dataset.view;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Week navigation
+      document.getElementById('prev-week-btn').addEventListener('click', () => {
+        if (appState.currentWeek > 1) {
+          appState.currentWeek--;
+          ensureWeekData(appState.currentWeek);
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('next-week-btn').addEventListener('click', () => {
+        appState.currentWeek++;
+        ensureWeekData(appState.currentWeek);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-start-next-week').addEventListener('click', () => {
+        const maxWeek = Math.max(...Object.keys(appState.weeks).map(Number), appState.currentWeek);
+        appState.currentWeek = maxWeek + 1;
+        appState.activeDayId = 'day1';
+        ensureWeekData(appState.currentWeek);
+        const pregW = Number(appState.startPregnancyWeek) + (appState.currentWeek - 1);
+        saveState(`Started Week ${appState.currentWeek} (${pregW}w Prenatal)!`);
+        renderAll();
+      });
+
+      // Rest Timer buttons
+      document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pauseTimer();
+          timerSeconds = Number(btn.dataset.seconds);
+          updateTimerUI();
+          startTimer();
+        });
+      });
+
+      document.getElementById('timer-toggle-btn').addEventListener('click', () => {
+        if (timerRunning) pauseTimer();
+        else startTimer();
+      });
+
+      document.getElementById('timer-reset-btn').addEventListener('click', () => {
+        pauseTimer();
+        timerSeconds = 90;
+        updateTimerUI();
+      });
+
+      // Modals
+      const safetyModal = document.getElementById('modal-safety');
+      const settingsModal = document.getElementById('modal-settings');
+
+      document.getElementById('btn-safety-guide').addEventListener('click', () => {
+        safetyModal.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-settings').addEventListener('click', () => {
+        document.getElementById('input-partnerA-name').value = appState.partnerAName;
+        document.getElementById('input-partnerB-name').value = appState.partnerBName;
+        document.getElementById('input-start-preg-week').value = appState.startPregnancyWeek;
+        settingsModal.classList.remove('hidden');
+      });
+
+      document.querySelectorAll('.close-modal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          safetyModal.classList.add('hidden');
+          settingsModal.classList.add('hidden');
+        });
+      });
+
+      // Save settings form
+      document.getElementById('settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const aName = document.getElementById('input-partnerA-name').value.trim();
+        const bName = document.getElementById('input-partnerB-name').value.trim();
+        const pWeek = parseInt(document.getElementById('input-start-preg-week').value, 10);
+
+        if (aName) appState.partnerAName = aName;
+        if (bName) appState.partnerBName = bName;
+        if (!isNaN(pWeek) && pWeek >= 1 && pWeek <= 42) appState.startPregnancyWeek = pWeek;
+
+        settingsModal.classList.add('hidden');
+        saveState('Preferences updated');
+        renderAll();
+      });
+
+      // Reset current week checkmarks
+      document.getElementById('btn-reset-current-week').addEventListener('click', () => {
+        appState.weeks[appState.currentWeek] = {
+          partnerA: { completedDays: {}, exercises: {} },
+          partnerB: { completedDays: {}, exercises: {} }
+        };
+        settingsModal.classList.add('hidden');
+        saveState(`Week ${appState.currentWeek} checkmarks cleared`);
+        renderAll();
+      });
+
+      // Export JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        triggerDownload(blob, `togetherstrong_history_${new Date().toISOString().slice(0, 10)}.json`);
+        showToast('JSON backup downloaded');
+      });
+
+      // Export CSV
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const rows = [['Week', 'Pregnancy_Week', 'Partner', 'Day', 'Exercise', 'Completed', 'Weight_lbs', 'Notes']];
+        Object.keys(appState.weeks).sort((a, b) => Number(a) - Number(b)).forEach(wKey => {
+          const wNum = Number(wKey);
+          const pregW = Number(appState.startPregnancyWeek) + (wNum - 1);
+          const wData = appState.weeks[wKey];
+
+          ['partnerA', 'partnerB'].forEach(pKey => {
+            const pName = pKey === 'partnerA' ? appState.partnerAName : appState.partnerBName;
+            WORKOUT_DAYS.forEach(day => {
+              day.exercises.forEach(ex => {
+                const exTitle = ex.shared ? ex.name : (pKey === 'partnerA' ? ex.partnerA.name : ex.partnerB.name);
+                const log = wData[pKey]?.exercises?.[ex.id] || {};
+                rows.push([
+                  wNum,
+                  pregW,
+                  pName,
+                  day.dayName,
+                  exTitle,
+                  log.done ? 'Yes' : 'No',
+                  log.weight || '',
+                  log.notes || ''
+                ]);
+              });
+            });
+          });
+        });
+
+        const csvContent = rows.map(r => r.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        triggerDownload(blob, `togetherstrong_workouts_${new Date().toISOString().slice(0, 10)}.csv`);
+        showToast('CSV spreadsheet downloaded');
+      });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // --- 7. Boot ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromLocal();
+      setupGlobalEvents();
+      renderAll();
+      initFirebaseIfAvailable();
+    });
+  </script>
+</body>
+</html>
