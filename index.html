@@ -88,14 +88,11 @@
           </svg>
         </div>
         <div>
-          <h1 class="font-serif font-semibold text-lg sm:text-xl tracking-tight text-slateink-900 leading-tight">
-            TogetherStrong
-          </h1>
-          <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="pregnancy-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-terracotta-50 text-terracotta-600 border border-terracotta-100">
-              Week 22 Prenatal
-            </span>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif font-semibold text-lg sm:text-xl tracking-tight text-slateink-900 leading-tight">TogetherStrong</h1>
+            <span id="pregnancy-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-terracotta-50 text-terracotta-600 border border-terracotta-100">Week 22 Prenatal</span>
           </div>
+          <p class="text-xs text-slateink-700 hidden sm:block">Couple's Strength, Arm Definition & Core Tracker</p>
         </div>
       </div>
 
@@ -103,10 +100,10 @@
       <div class="flex items-center gap-2">
         <!-- Cloud Sync Status Pill + Manual Refresh -->
         <div class="inline-flex items-center rounded-xl bg-white border border-sand-200 p-1 shadow-2xs">
-          <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-50 text-sage-700">
+          <button id="sync-status-badge" type="button" title="Click for sync details" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-50 text-sage-700 cursor-pointer">
             <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-sage-500"></span>
             <span id="sync-status-text">Connecting...</span>
-          </span>
+          </button>
           <button id="btn-sync-now" type="button" title="Sync Now" aria-label="Sync Now" class="p-1.5 rounded-lg text-slateink-700 hover:bg-sand-100 hover:text-slateink-900 transition">
             <svg id="sync-icon-svg" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -397,13 +394,16 @@
         </div>
       </div>
     </div>
+  </div>
+
   <!-- Supabase Cloud Sync + App Logic -->
   <script type="module">
     // --- 0. Supabase Configuration ---
     const SUPABASE_URL = "https://gyjptxohafohenrjjuuj.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_D2wWzdBOmJ8CbWcs3DZz7A_TOHnifW1";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5anB0eG9oYWZvaGVucmpqdXVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMjY4ODksImV4cCI6MjExMjcwMjg4OX0.3acYPDyhlZFunm9ZHpuBzxzBLTqY_ROwLwlO0hYu3WU";
     const SUPABASE_TABLE = "workout_logs";
     const SHARED_ROW_ID = "couple_shared_log";
+    let lastSyncErrorDetail = "";
 
     // --- 1. Workout Curriculum Data (4-Day Upper/Lower + Active Recovery) ---
     const WORKOUT_DAYS = [
@@ -555,6 +555,14 @@
               name: 'Thoracic Openers, World’s Greatest Stretch & Hip Flexors',
               cue: 'Open up chest and hips after desk time or heavy lifting.'
             }
+          },
+          {
+            id: 'd3_e3',
+            setsReps: 'Weekend · Optional',
+            shared: true,
+            name: 'Weekend Rest / Family Activity Check-In',
+            cueA: 'Log an easy neighborhood walk, prenatal stretch, or full rest day.',
+            cueB: 'Log active recovery, family walk, or full rest day.'
           }
         ]
       },
@@ -730,15 +738,16 @@
 
       text.textContent = label;
       if (status === 'synced') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-50 text-sage-700';
+        lastSyncErrorDetail = "";
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-50 text-sage-700 cursor-pointer';
         dot.className = 'w-2 h-2 rounded-full bg-sage-500';
         if (icon) icon.classList.remove('animate-spin');
       } else if (status === 'syncing') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sand-100 text-slateink-800';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sand-100 text-slateink-800 cursor-pointer';
         dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
         if (icon) icon.classList.add('animate-spin');
       } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-terracotta-50 text-terracotta-600';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-terracotta-50 text-terracotta-600 cursor-pointer';
         dot.className = 'w-2 h-2 rounded-full bg-terracotta-500';
         if (icon) icon.classList.remove('animate-spin');
       }
@@ -801,7 +810,8 @@
         });
 
         if (!res.ok) {
-          throw new Error(`Supabase HTTP ${res.status}`);
+          const errBody = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody : ''}`);
         }
 
         hasPendingLocalChanges = false;
@@ -811,6 +821,7 @@
         }
       } catch (err) {
         console.warn('Supabase push failed, kept locally:', err);
+        lastSyncErrorDetail = err?.message || 'Network or permission error';
         updateSyncStatus('offline', 'Offline (Saved Locally)');
       } finally {
         isSyncingNow = false;
@@ -839,7 +850,8 @@
         );
 
         if (!res.ok) {
-          throw new Error(`Supabase HTTP ${res.status}`);
+          const errBody = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody : ''}`);
         }
 
         const rows = await res.json();
@@ -873,8 +885,9 @@
         }
       } catch (err) {
         console.warn('Supabase pull failed:', err);
+        lastSyncErrorDetail = err?.message || 'Network or permission error';
         updateSyncStatus('offline', 'Offline (Saved Locally)');
-        if (manualTrigger) showToast('Offline — using local backup');
+        if (manualTrigger) showToast(`Sync error: ${lastSyncErrorDetail}`);
       } finally {
         isSyncingNow = false;
       }
@@ -894,7 +907,7 @@
       clearTimeout(saveTimeout);
       saveTimeout = setTimeout(() => {
         pushToSupabase(true);
-      }, 500);
+      }, 600);
     }
 
     function startCloudSyncEngine() {
@@ -1422,6 +1435,18 @@
 
     // --- 6. Event Wiring & Export ---
     function setupGlobalEvents() {
+      // Sync status badge tap info
+      const syncBadgeBtn = document.getElementById('sync-status-badge');
+      if (syncBadgeBtn) {
+        syncBadgeBtn.addEventListener('click', () => {
+          if (lastSyncErrorDetail) {
+            showToast(`Sync issue: ${lastSyncErrorDetail}`);
+          } else {
+            showToast('Connected to shared cloud log ✓');
+          }
+        });
+      }
+
       // Manual Sync Now button
       const syncNowBtn = document.getElementById('btn-sync-now');
       if (syncNowBtn) {
